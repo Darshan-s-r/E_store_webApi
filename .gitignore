@@ -1,0 +1,12 @@
+appsettings.Development.json
+appsettings.Production.json
+appsettings.json
+*.db
+*.sqlite
+*.log
+bin/
+obj/
+.env
+.vs/
+*.user
+*.suo
