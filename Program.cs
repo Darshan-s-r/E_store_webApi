@@ -19,15 +19,21 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 
-// CORS (MUST ALLOW CREDENTIALS)
+// Read multiple allowed origins from environment or appsettings
+// Example env value: "http://localhost:5173,https://myapp.com"
+var originsString = builder.Configuration["FrontendOrigin"] ?? "";
+var allowedOrigins = originsString
+    .Split(",", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.WithOrigins("http://localhost:5173")
-              .AllowAnyHeader()
-              .AllowAnyMethod()
-              .AllowCredentials();  // IMPORTANT
+        policy
+            .WithOrigins(allowedOrigins) // Array of origins
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials();
     });
 });
 
@@ -88,7 +94,7 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-// MIDDLEWARE ORDER — VERY IMPORTANT
+// MIDDLEWARE ORDER ï¿½ VERY IMPORTANT
 app.UseCors("AllowFrontend");       //  FIRST
 app.UseAuthentication();            //  SECOND
 app.UseAuthorization();             //  THIRD
